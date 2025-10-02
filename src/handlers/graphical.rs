@@ -159,9 +159,7 @@ impl GraphicalReportHandler {
         if let Some(footer) = &self.footer {
             writeln!(f)?;
             let width = self.termwidth.saturating_sub(4);
-            let opts = textwrap::Options::new(width)
-                .initial_indent("  ")
-                .subsequent_indent("  ");
+            let opts = self.textwrap_options(width);
             writeln!(f, "{}", textwrap::fill(footer, opts))?;
         }
         Ok(())
@@ -212,7 +210,8 @@ impl GraphicalReportHandler {
         let initial_indent = format!("  {} ", severity_icon.style(severity_style));
         let rest_indent = format!("  {} ", self.theme.characters.vbar.style(severity_style));
         let width = self.termwidth.saturating_sub(2);
-        let opts = textwrap::Options::new(width)
+        let opts = self
+            .textwrap_options(width)
             .initial_indent(&initial_indent)
             .subsequent_indent(&rest_indent);
 
@@ -251,7 +250,8 @@ impl GraphicalReportHandler {
                 )
                 .style(severity_style)
                 .to_string();
-                let opts = textwrap::Options::new(width)
+                let opts = self
+                    .textwrap_options(width)
                     .initial_indent(&initial_indent)
                     .subsequent_indent(&rest_indent);
                 match error {
@@ -280,7 +280,8 @@ impl GraphicalReportHandler {
         if let Some(help) = diagnostic.help() {
             let width = self.termwidth.saturating_sub(4);
             let initial_indent = "  help: ".style(self.theme.styles.help).to_string();
-            let opts = textwrap::Options::new(width)
+            let opts = self
+                .textwrap_options(width)
                 .initial_indent(&initial_indent)
                 .subsequent_indent("        ");
             writeln!(f, "{}", textwrap::fill(&help.to_string(), opts))?;
@@ -817,6 +818,14 @@ impl GraphicalReportHandler {
             }
         }
         Ok((context_data, lines))
+    }
+
+    fn textwrap_options(&self, width: usize) -> textwrap::Options<'static> {
+        textwrap::Options::new(width)
+            .initial_indent("  ")
+            .subsequent_indent("  ")
+            .word_separator(textwrap::WordSeparator::AsciiSpace)
+            .word_splitter(textwrap::WordSplitter::NoHyphenation)
     }
 }
 
